@@ -1,0 +1,3 @@
+=== New Session ===
+this is a keylogger test
+shiftHello worldshift!

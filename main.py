@@ -12,22 +12,36 @@ logging_active = False
 key_counter = Counter()
 total_keys = 0
 start_time = None
+LOG_FILE = "log.txt"
 
 # ===== Keyboard Event Handler =====
 def on_key_event(event):
     global total_keys
 
-    if not logging_active:
+    if not logging_active or event.event_type != "down":
         return
 
-    timestamp = time.strftime("%H:%M:%S")
+    timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
     key_name = event.name
-    event_type = event.event_type
+    event_type = event.event_type.upper()
 
     total_keys += 1
     key_counter[key_name] += 1
 
-    log_text.insert(tk.END, f"[{timestamp}] {event_type.upper()} : {key_name}\n")
+    if key_name == "space":
+        key_name = " "
+    if key_name == "enter":
+        key_name = "\n"
+
+    line = f"[{timestamp}] {event_type} : {key_name}\n"
+    key = f"{key_name}"
+
+    # ===== Write to file =====
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(key)
+
+    # ===== Update UI =====
+    log_text.insert(tk.END, line)
     log_text.see(tk.END)
 
     update_stats()
@@ -38,6 +52,11 @@ def start_logging():
     global logging_active, start_time
     logging_active = True
     start_time = time.time()
+
+    # Clear file at start of session
+    with open(LOG_FILE, "w", encoding="utf-8") as f:
+        f.write("=== New Session ===\n")
+
     status_label.config(text="Monitoring Active", foreground="red")
 
 
@@ -97,7 +116,7 @@ root.geometry("900x600")
 
 banner = tk.Label(
     root,
-    text="Keyboard Monitoring Active – For Research Use Only",
+    text="Keyboard Monitoring Active",
     bg="black",
     fg="white",
     font=("Arial", 12)
